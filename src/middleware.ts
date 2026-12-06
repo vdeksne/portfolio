@@ -4,7 +4,7 @@ import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
-/** Must not get `/en/...` redirects — crawlers only fetch root URLs from og:image meta tags. */
+/** Must not get `/en/...` redirects; crawlers only fetch root URLs from og:image meta tags. */
 const SKIP_LOCALE_PREFIX = new Set([
   "/opengraph-image",
   "/twitter-image",

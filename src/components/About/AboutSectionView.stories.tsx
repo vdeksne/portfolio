@@ -18,7 +18,7 @@ export const Default: Story = {
       "https://raw.githubusercontent.com/vdeksne/portfolio2024_images/main/about/profile_img_V4.png",
     introLabel: "Introduction",
     intro:
-      "Hello! I’m a developer and art director based in Riga, Latvia.\n\nI build tailored web experiences that blend design and engineering — with a focus on clarity, craft, and performance.",
+      "Hello! I’m a developer and art director based in Riga, Latvia.\n\nI build tailored web experiences that blend design and engineering, with a focus on clarity, craft, and performance.",
     experiencesLabel: "Experiences",
     experiences: [
       { title: "Front-End Developer", company: "ShowHeroes", date: "2021 - Today" },

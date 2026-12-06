@@ -1,4 +1,4 @@
-/** Markup for 1200×630 Open Graph / Twitter preview (typography only — no thumbnail icon). */
+/** Markup for 1200×630 Open Graph / Twitter preview (typography only; no thumbnail icon). */
 export function buildOgShareElement() {
   return (
     <div

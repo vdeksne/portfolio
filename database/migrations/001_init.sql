@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS uploaded_files (
 CREATE INDEX IF NOT EXISTS idx_uploaded_files_created_at
   ON uploaded_files (created_at DESC);
 
--- Optional mirror of project cards (JSON) per locale — use when move off flat JSON files.
+-- Optional mirror of project cards (JSON) per locale; use when move off flat JSON files.
 CREATE TABLE IF NOT EXISTS portfolio_projects (
   id TEXT NOT NULL,
   locale TEXT NOT NULL,

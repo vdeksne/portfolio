@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 
-/** Logo image only — use with your own link on routes outside `next-intl` (e.g. `/admin`). */
+/** Logo image only; use with your own link on routes outside `next-intl` (e.g. `/admin`). */
 export function LogoMark({ size = 8 }: { size?: number }) {
   const px = size * 4;
   return (

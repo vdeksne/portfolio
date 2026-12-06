@@ -22,6 +22,7 @@ pnpm list react react-dom next
 - **App Router** – Server components, static generation for pages and articles, API route for the contact form.
 - **Internationalization** – English and Latvian (locale codes: `/en`, `/lv`) via [next-intl](https://next-intl.dev/). Legacy `/fr/**` URLs redirect to `/lv/**`.
 - **Content** – Section pages and articles from Markdown; projects, FAQ, and stack from JSON under `content/`.
+- **Portfolio studio** – At `/admin`, choose a workspace section from the sidebar or mobile selector. Site content is edited per language; About profile lists are shared. Save changes before switching sections, pages, or languages.
 - **Contact form** – Optional email delivery with [Resend](https://resend.com/) when an API key is set.
 - **Analytics** – Optional [Plausible](https://plausible.io/) via `NEXT_PUBLIC_*` variables.
 - **Styling** – Tailwind CSS v4, dark theme, responsive layout, Geist/Manrope-style typography.
@@ -68,7 +69,7 @@ pnpm list react react-dom next
    pnpm dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000) — you will be redirected to a locale (e.g. `/en`).
+   Open [http://localhost:3000](http://localhost:3000). You will be redirected to a locale (e.g. `/en`).
 
 5. **Production build**
 

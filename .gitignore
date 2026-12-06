@@ -29,6 +29,8 @@ rt_base
 
 .history
 
+.next/
+
 # CMS image uploads (keep directory via public/uploads/.gitkeep)
 public/uploads/*
 !public/uploads/.gitkeep

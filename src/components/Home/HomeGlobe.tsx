@@ -4,14 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-/** Sharp 4096×2048 day texture when GPU cap is 4096–8192 (HD NASA would be clamped / invalid). */
-const EARTH_MAP_4K =
-  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_day_4096.jpg";
-const EARTH_MAP_FALLBACK =
-  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_atmos_2048.jpg";
 const EARTH_NORMAL =
   "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_normal_2048.jpg";
-/** R=bump G=roughness B=cloud mask — same encoding as three.js `webgpu_tsl_earth` (4096², sharp clouds). */
+/** R=bump G=roughness B=cloud mask; same encoding as three.js `webgpu_tsl_earth` (4096², sharp clouds). */
 const EARTH_BUMP_ROUGHNESS_CLOUDS =
   "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_bump_roughness_clouds_4096.jpg";
 const EARTH_CLOUDS_FALLBACK =
@@ -31,42 +26,6 @@ function configureTexture(
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = true;
-}
-
-function clamp01(x: number) {
-  return Math.max(0, Math.min(1, x));
-}
-
-async function createGrayscaleCanvasTexture(
-  src: HTMLImageElement,
-  maxAniso: number,
-): Promise<THREE.CanvasTexture> {
-  const canvas = document.createElement("canvas");
-  const w = src.naturalWidth || src.width;
-  const h = src.naturalHeight || src.height;
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no 2d context");
-  ctx.drawImage(src, 0, 0, w, h);
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i] / 255;
-    const g = d[i + 1] / 255;
-    const b = d[i + 2] / 255;
-    // Luminance + a touch of “ceramic” lift/contrast.
-    const lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
-    const boosted = clamp01(lum * 1.18 + 0.05);
-    const out = Math.round(boosted * 255);
-    d[i] = out;
-    d[i + 1] = out;
-    d[i + 2] = out;
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(canvas);
-  configureTexture(tex, maxAniso, THREE.SRGBColorSpace);
-  return tex;
 }
 
 /** Linear data map (packed channels); strong aniso keeps grazing angles cleaner without huge blur. */
@@ -115,13 +74,6 @@ function loadDataTexture(
   });
 }
 
-function diffuseUrlsForGpu(maxTextureSize: number): string[] {
-  const out: string[] = [];
-  if (maxTextureSize >= 4096) out.push(EARTH_MAP_4K);
-  out.push(EARTH_MAP_FALLBACK);
-  return out;
-}
-
 function getGlobePixelRatio(reduceMotion: boolean): number {
   const dpr = window.devicePixelRatio || 1;
   if (reduceMotion) return Math.min(dpr, 1.5);
@@ -141,9 +93,8 @@ export function HomeGlobe() {
     if (!container) return;
 
     setGlobeReady(false);
-    reduceMotionRef.current = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduceMotionRef.current = motionPreference.matches;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       38,
@@ -218,53 +169,11 @@ export function HomeGlobe() {
       normalScale: new THREE.Vector2(0.32, 0.32),
     });
 
-    // Light mode: metallic studio render (still grayscale via map swap).
-    const lightMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.22,
-      metalness: 0.9,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.18,
-      envMapIntensity: 1.35,
-      normalScale: new THREE.Vector2(0.45, 0.45),
-      transparent: true,
-      opacity: 0.82,
-    });
-
-    let themeUniform: { value: number } | null = null;
-    let desiredLightTheme = false;
-    let diffuseOriginal: THREE.Texture | null = null;
-    let diffuseGray: THREE.Texture | null = null;
-
-    const syncDiffuseMapToTheme = () => {
-      if (desiredLightTheme) {
-        if (diffuseGray) material.map = diffuseGray;
-        else if (diffuseOriginal) material.map = diffuseOriginal;
-        lightMaterial.map = diffuseGray ?? diffuseOriginal ?? null;
-      } else {
-        // Dark mode is a black-metal render: avoid the colorful diffuse texture.
-        material.map = null;
-        lightMaterial.map = diffuseGray ?? diffuseOriginal ?? null;
-      }
-      material.needsUpdate = true;
-      lightMaterial.needsUpdate = true;
-    };
-
     material.onBeforeCompile = (shader) => {
-      shader.uniforms.uLightTheme = { value: 0 };
-      themeUniform = shader.uniforms.uLightTheme as { value: number };
-      themeUniform.value = desiredLightTheme ? 1 : 0;
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "void main() {",
-        `
-        uniform float uLightTheme;
-        void main() {`,
-      );
-
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-        if (uLightTheme < 0.5) {
+        {
           vec3 alb = diffuseColor.rgb;
           float ocean = smoothstep(0.035, 0.2, alb.b - alb.r)
             * smoothstep(-0.02, 0.14, alb.b - alb.g * 0.92);
@@ -274,52 +183,27 @@ export function HomeGlobe() {
         #include <opaque_fragment>`,
       );
 
-      // After lighting, push a bright modern grayscale look in light mode.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <dithering_fragment>",
-        `
-        if (uLightTheme > 0.5) {
-          // Bright “ceramic” grayscale base (reference-like: white/light-grey).
-          float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-          vec3 baseWhite = vec3(0.95);
-          vec3 ceramic = mix(baseWhite, vec3(lum), 0.20);
-
-          // Stylized outlines + subtle grid.
-          float outline = 0.0;
-          #ifdef USE_MAP
-            // MeshPhysicalMaterial uses vMapUv (not vUv).
-            vec2 uv = vMapUv;
-            vec2 dx = dFdx(uv);
-            vec2 dy = dFdy(uv);
-            float c = texture2D(map, uv).r;
-            float cx = texture2D(map, uv + dx * 2.0).r;
-            float cy = texture2D(map, uv + dy * 2.0).r;
-            float e = abs(c - cx) + abs(c - cy);
-            outline = smoothstep(0.025, 0.11, e);
-          #endif
-
-          float grid = 0.0;
-          #ifdef USE_MAP
-            float u = uv.x;
-            float v = uv.y;
-            float gu = 1.0 - smoothstep(0.0, 0.06, abs(fract(u * 18.0) - 0.5));
-            float gv = 1.0 - smoothstep(0.0, 0.06, abs(fract(v * 9.0) - 0.5));
-            grid = max(gu, gv) * 0.12;
-          #endif
-
-          vec3 ink = vec3(0.18);
-          vec3 styled = ceramic;
-          styled = mix(styled, ink, outline * 0.85);
-          styled = mix(styled, vec3(0.72), grid);
-
-          outgoingLight = clamp(styled * 1.14 + vec3(0.03), 0.0, 0.998);
-        }
-        #include <dithering_fragment>`,
-      );
     };
-    material.customProgramCacheKey = () => "globe-ocean-darken-v3-gray";
+    material.customProgramCacheKey = () => "globe-ocean-darken";
 
-    const earth = new THREE.Mesh(geometry, material);
+    const whiteMetal = new THREE.MeshPhysicalMaterial({
+      color: 0xf7f9fc, roughness: 0.42, metalness: 0.87, envMapIntensity: 1.12,
+      clearcoat: 0.22, clearcoatRoughness: 0.25,
+      normalScale: new THREE.Vector2(1.25, 1.25),
+    });
+    const rimGlow = { value: 0.12 };
+    whiteMetal.onBeforeCompile = shader => {
+      shader.uniforms.uRimGlow = rimGlow;
+      shader.fragmentShader = `
+        uniform float uRimGlow;
+      ` + shader.fragmentShader.replace("#include <opaque_fragment>", `
+        float rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.8);
+        outgoingLight += vec3(0.95, 0.98, 1.) * rim * uRimGlow;
+        #include <opaque_fragment>
+      `);
+    };
+
+    const earth = new THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>(geometry, material);
     group.add(earth);
 
     const cloudGeo = new THREE.SphereGeometry(1.012, 144, 144);
@@ -392,52 +276,8 @@ export function HomeGlobe() {
 
     const textureDisposables: THREE.Texture[] = [];
 
-    const maxTextureSize = renderer.capabilities.maxTextureSize;
-
     const boot = async () => {
       try {
-        let diffuse: THREE.Texture | null = null;
-        for (const url of diffuseUrlsForGpu(maxTextureSize)) {
-          try {
-            diffuse = await loadTexture(
-              loader,
-              url,
-              maxAniso,
-              THREE.SRGBColorSpace,
-            );
-            break;
-          } catch {
-            /* next candidate */
-          }
-        }
-
-        if (disposed) {
-          diffuse?.dispose();
-          return;
-        }
-
-        if (diffuse) {
-          textureDisposables.push(diffuse);
-          diffuseOriginal = diffuse;
-
-          // Generate a true grayscale map for light mode (matches the reference look reliably).
-          const img = diffuse.image as unknown;
-          if (img && typeof (img as HTMLImageElement).naturalWidth === "number") {
-            try {
-              diffuseGray = await createGrayscaleCanvasTexture(
-                img as HTMLImageElement,
-                maxAniso,
-              );
-              textureDisposables.push(diffuseGray);
-            } catch {
-              // optional; fall back to shader-only grayscale
-            }
-          }
-          syncDiffuseMapToTheme();
-        } else if (!disposed) {
-          material.color.set(0x1a3a52);
-        }
-
         try {
           const normal = await loadTexture(
             loader,
@@ -452,11 +292,9 @@ export function HomeGlobe() {
           textureDisposables.push(normal);
           material.normalMap = normal;
           material.needsUpdate = true;
+          whiteMetal.normalMap = normal;
+          whiteMetal.needsUpdate = true;
 
-          // Light mode: exaggerate surface relief while keeping it “clean”.
-          lightMaterial.normalMap = normal;
-          lightMaterial.normalScale.set(0.62, 0.62);
-          lightMaterial.needsUpdate = true;
         } catch {
           /* optional */
         }
@@ -475,20 +313,15 @@ export function HomeGlobe() {
           cloudMat.uniforms.cloudMap.value = cloudTex;
           cloudMat.uniforms.uUsePacked.value = 1;
 
-          // Reuse packed data for subtle relief in light mode (raw model feel).
-          lightMaterial.bumpMap = cloudTex;
-          lightMaterial.bumpScale = 0.11;
-          lightMaterial.roughnessMap = cloudTex;
-          // Push 3D form: small displacement adds “edgy” contour without looking noisy.
-          lightMaterial.displacementMap = cloudTex;
-          lightMaterial.displacementScale = 0.018;
-          lightMaterial.needsUpdate = true;
-
           // Dark mode: use the same packed map for metallic surface detail.
           material.bumpMap = cloudTex;
           material.bumpScale = 0.06;
           material.roughnessMap = cloudTex;
           material.needsUpdate = true;
+          whiteMetal.roughnessMap = cloudTex;
+          whiteMetal.displacementMap = cloudTex;
+          whiteMetal.displacementScale = 0.036;
+          whiteMetal.needsUpdate = true;
         } catch {
           try {
             const cloudTex = await loadTexture(
@@ -516,7 +349,6 @@ export function HomeGlobe() {
           if (disposed) return;
           // Shader uniforms exist after the first render; re-apply theme so light mode takes effect.
           applyThemeTuning(isLightTheme());
-          syncDiffuseMapToTheme();
           renderer.render(scene, camera);
           setGlobeReady(true);
         });
@@ -526,8 +358,11 @@ export function HomeGlobe() {
     void boot();
 
     const starsGeo = new THREE.BufferGeometry();
-    const starCount = 2200;
+    const starCount = 4800;
     const positions = new Float32Array(starCount * 3);
+    const magnitudes = new Float32Array(starCount);
+    const colors = new Float32Array(starCount * 3);
+    const starColor = new THREE.Color();
     for (let i = 0; i < starCount; i++) {
       const r = 18 + Math.random() * 32;
       const theta = Math.random() * Math.PI * 2;
@@ -535,14 +370,45 @@ export function HomeGlobe() {
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
+      magnitudes[i] = Math.random() ** 3;
+      const tint = Math.random();
+      starColor.set(tint < 0.18 ? 0xffdfba : tint > 0.65 ? 0xcadfff : 0xfaf8f3);
+      starColor.toArray(colors, i * 3);
     }
     starsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const starsMat = new THREE.PointsMaterial({
-      color: 0xc8d8f0,
-      size: 0.035,
+    starsGeo.setAttribute("magnitude", new THREE.BufferAttribute(magnitudes, 1));
+    starsGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const starsMat = new THREE.ShaderMaterial({
+      uniforms: { pixelRatio: { value: renderer.getPixelRatio() } },
+      vertexColors: true,
+      vertexShader: `
+        uniform float pixelRatio;
+        attribute float magnitude;
+        varying vec3 tint;
+        varying float brightness;
+        varying float edge;
+        void main() {
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec2 ndc = abs(gl_Position.xy / gl_Position.w);
+          edge = 1.0 - smoothstep(0.83, 1.0, max(ndc.x, ndc.y));
+          gl_PointSize = (2.0 + 6.0 * magnitude) * pixelRatio;
+          tint = color;
+          brightness = 0.45 + 0.55 * magnitude;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 tint;
+        varying float brightness;
+        varying float edge;
+        void main() {
+          vec2 p = gl_PointCoord * 2.0 - 1.0;
+          float r2 = dot(p, p);
+          float light = exp(-9.0 * r2) + 0.18 * exp(-3.0 * r2);
+          gl_FragColor = vec4(tint, min(light, 1.0) * brightness * edge);
+          #include <colorspace_fragment>
+        }
+      `,
       transparent: true,
-      opacity: 0.55,
-      sizeAttenuation: true,
       depthWrite: false,
     });
     const stars = new THREE.Points(starsGeo, starsMat);
@@ -550,24 +416,24 @@ export function HomeGlobe() {
 
     const isLightTheme = () => document.documentElement.classList.contains("light");
     const applyThemeTuning = (light: boolean) => {
-      desiredLightTheme = light;
       // Dark is the current baseline; light mode needs more contrast and fewer "space" cues.
-      renderer.toneMappingExposure = light ? 1.14 : 0.88;
+      renderer.toneMappingExposure = light ? 1.04 : 0.88;
 
-      ambient.intensity = light ? 0.42 : 0.22;
-      key.color.set(light ? 0xffffff : 0xfff5e8);
-      key.intensity = light ? 1.22 : 1.05;
-      rim.intensity = light ? 0.22 : 0.36;
+      ambient.intensity = light ? 0.75 : 0.22;
+      if (light) key.position.set(-4.5, 3.2, 2.2);
+      else key.position.set(4, 2.2, 5);
+      key.color.set(light ? 0xffe8cb : 0xfff5e8);
+      key.intensity = light ? 2.6 : 1.05;
+      if (light) rim.position.set(3.5, 0.8, -2);
+      else rim.position.set(-3.5, -1.2, -4);
+      rim.color.set(light ? 0xc1edff : 0xa8c8ff);
+      rim.intensity = light ? 1.1 : 0.36;
       fill.intensity = light ? 0.09 : 0.14;
 
       atmosphereInnerMat.color.set(light ? 0xe9eef5 : 0x5a9fe8);
       atmosphereOuterMat.color.set(light ? 0xf4f6fb : 0x6ca8ff);
       atmosphereInnerMat.opacity = light ? 0.035 : 0.08;
       atmosphereOuterMat.opacity = light ? 0.02 : 0.045;
-
-      starsMat.opacity = light ? 0.14 : 0.55;
-      starsMat.color.set(light ? 0xaab7c8 : 0xc8d8f0);
-      starsMat.needsUpdate = true;
 
       cloudMat.uniforms.uOpacity.value = light ? 0.16 : 0.72;
 
@@ -583,11 +449,7 @@ export function HomeGlobe() {
         material.needsUpdate = true;
       }
 
-      if (themeUniform) themeUniform.value = light ? 1 : 0;
-      syncDiffuseMapToTheme();
-
-      // Light mode: show only the earth (no clouds/atmosphere/stars).
-      earth.material = light ? lightMaterial : material;
+      earth.material = light ? whiteMetal : material;
       clouds.visible = !light;
       atmosphereInner.visible = !light;
       atmosphereOuter.visible = !light;
@@ -609,9 +471,9 @@ export function HomeGlobe() {
     const onMove = (clientX: number, clientY: number) => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // Light mode should still “follow” the mouse like before — just slightly smoother.
-      const sx = desiredLightTheme ? 1.35 : 1.15;
-      const sy = desiredLightTheme ? 1.05 : 0.85;
+      // Light mode should still “follow” the mouse like before; just slightly smoother.
+      const sx = 1.15;
+      const sy = 0.85;
       target.x = (clientX / w - 0.5) * sx;
       target.y = (clientY / h - 0.5) * sy;
     };
@@ -656,6 +518,7 @@ export function HomeGlobe() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       resizeRenderer();
+      starsMat.uniforms.pixelRatio.value = renderer.getPixelRatio();
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
@@ -666,27 +529,18 @@ export function HomeGlobe() {
       const delta = Math.min((now - t0) / 1000, 0.05);
       t0 = now;
 
-      // If the shader compiled after initial theme apply, sync uniform once available.
-      if (themeUniform) themeUniform.value = desiredLightTheme ? 1 : 0;
-
-      const damp = desiredLightTheme ? 0.06 : 0.065;
+      const damp = 0.065;
       pointer.x = lerp(pointer.x, target.x, damp);
       pointer.y = lerp(pointer.y, target.y, damp);
 
       const slow = reduceMotionRef.current ? 0 : 1;
-      if (desiredLightTheme) {
-        // Metallic “product render”: keep it stable, but respond like the original.
-        group.rotation.y += delta * 0.065;
-        group.rotation.x = lerp(group.rotation.x, pointer.y * 0.44, 0.085);
-        group.rotation.y += pointer.x * delta * 0.38;
-        group.rotation.z = lerp(group.rotation.z, pointer.x * 0.15, 0.075);
-      } else {
-        /* Base spin (rad/s) — keep clouds / pointer terms scaled to match. */
-        group.rotation.y += delta * 0.15 * slow;
-        group.rotation.x = lerp(group.rotation.x, pointer.y * 0.38, 0.08);
-        group.rotation.y += pointer.x * delta * 0.38 * slow;
-        group.rotation.z = lerp(group.rotation.z, pointer.x * 0.12, 0.06);
+      if (earth.material === whiteMetal) {
+        rimGlow.value = 0.12 + (motionPreference.matches ? 0 : 0.035 * Math.sin(now * 0.001));
       }
+      group.rotation.y += delta * 0.15 * slow;
+      group.rotation.x = lerp(group.rotation.x, pointer.y * 0.38, 0.08);
+      group.rotation.y += pointer.x * delta * 0.38 * slow;
+      group.rotation.z = lerp(group.rotation.z, pointer.x * 0.12, 0.06);
 
       if (reduceMotionRef.current) {
         scrollSpinVel = 0;
@@ -717,6 +571,7 @@ export function HomeGlobe() {
       ro.disconnect();
       themeObserver.disconnect();
       geometry.dispose();
+      whiteMetal.dispose();
       cloudGeo.dispose();
       cloudMat.dispose();
       atmosphereInnerGeo.dispose();
@@ -727,7 +582,6 @@ export function HomeGlobe() {
       starsMat.dispose();
       for (const t of textureDisposables) t.dispose();
       material.dispose();
-      lightMaterial.dispose();
       renderer.dispose();
       envTex.dispose();
       pmrem.dispose();

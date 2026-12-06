@@ -29,7 +29,7 @@ export const siteConfig = {
     description: "Made with ❤️ by Viktorija Deksne.",
     /** Canonical site URL (trailing slash). Apex → www redirect: prefer www for stable og:url. Override with NEXT_PUBLIC_SITE_URL on Vercel if needed. */
     url: "https://www.deksne.com/",
-    /** 1200×630 route — see `src/app/opengraph-image.tsx`. */
+    /** 1200×630 route; see `src/app/opengraph-image.tsx`. */
     ogImage: "/opengraph-image",
   },
   appName: "Portfolio",

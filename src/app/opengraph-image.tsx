@@ -3,7 +3,7 @@ import { buildOgShareElement } from "@/lib/og-share-element";
 
 export const runtime = "nodejs";
 
-export const alt = "Viktorija Deksne — Portfolio";
+export const alt = "Viktorija Deksne | Portfolio";
 
 export const size = {
   width: 1200,

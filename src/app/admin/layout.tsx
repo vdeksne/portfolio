@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[var(--ui-bg)] text-[var(--font-primary)]">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 [color-scheme:dark]">
       {children}
     </div>
   );
