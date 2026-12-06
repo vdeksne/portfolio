@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"components/Home/HomeGlobeDynamic.tsx -> @/components/Home/HomeGlobe":{"id":304,"files":["static/chunks/198f8915.ad611df38ca65d8c.js","static/chunks/304.39a52037ca0f8aeb.js"]}}';

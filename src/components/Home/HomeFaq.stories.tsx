@@ -20,7 +20,7 @@ export const Default: Story = {
           title: "Work",
           questions: [
             { label: "What do you build?", content: "Modern websites and UI systems." },
-            { label: "Do you do design?", content: "Yes — design + engineering together." },
+            { label: "Do you do design?", content: "Yes, design + engineering together." },
           ],
         },
         {

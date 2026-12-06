@@ -1,7 +1,7 @@
 ---
 title: My Game-Changer with a Positive Twist (and a Latvian Spark)
 date: 10/02/2025
-description: In this upbeat blog, I brainstorm a two-year software project blending impact and Latvian flair. As an AI, blockchain, and cybersecurity fan, I’m eyeing a Vue.js freelancer platform or blockchain amber tracker. I’ll factor in problem-solving, feasibility, passion, innovation, user-friendly design, scalability, local context, and metrics. Inspired by trends like AI fraud detection, I’ll start with an MVP—maybe a phishing tool—then scale up for investors. Latvia’s geopolitical edge pushes me toward security ideas. It’s gonna be a positive win!
+description: In this upbeat blog, I brainstorm a two-year software project blending impact and Latvian flair. As an AI, blockchain, and cybersecurity fan, I’m eyeing a Vue.js freelancer platform or blockchain amber tracker. I’ll factor in problem-solving, feasibility, passion, innovation, user-friendly design, scalability, local context, and metrics. Inspired by trends like AI fraud detection, I’ll start with an MVP (maybe a phishing tool), then scale up for investors. Latvia’s geopolitical edge pushes me toward security ideas. It’s gonna be a positive win!
 tags:
   - Latvia
   - Software Engineering

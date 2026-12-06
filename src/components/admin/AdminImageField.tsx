@@ -98,7 +98,7 @@ export function AdminImageField({
           {previewBroken ? (
             <p className="max-w-md text-xs leading-relaxed text-amber-100/90">
               This URL did not load. Often the file is missing under{" "}
-              <code className="rounded bg-white/10 px-1 text-[0.7rem]">public/uploads</code> — use
+              <code className="rounded bg-white/10 px-1 text-[0.7rem]">public/uploads</code>. Use
               <strong className="font-medium text-white/80"> Upload image</strong> again, then save
               the page. Use the same dev URL (localhost + port) for the site and /admin.
             </p>

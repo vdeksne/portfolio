@@ -103,7 +103,7 @@ export function FaqPanel({
   return (
     <div className="flex flex-col gap-5">
       <p className={introText}>
-        These blocks power the collapsible FAQ on the homepage. Invalid JSON won’t save—use a
+        These blocks power the collapsible FAQ on the homepage. Invalid JSON won’t save. Use a
         validator if you’re unsure.
       </p>
       <p className={tipBox}>
@@ -195,7 +195,7 @@ export function StackPanel({
         compatibility but is not shown there.
       </p>
       <p className={tipBox}>
-        This list is shared for every language — it lives in{" "}
+        This list is shared for every language. It lives in{" "}
         <code className="text-amber-50/90">content/stack.json</code>, not under{" "}
         <code className="text-amber-50/90">content/en</code> or{" "}
         <code className="text-amber-50/90">content/lv</code>.
@@ -420,7 +420,7 @@ export function ExperiencesPanel({
         section on the public About page. Reorder, edit, delete, or add items here.
       </p>
       <p className={tipBox}>
-        Shared for every language — stored in{" "}
+        Shared for every language. Changes are stored in{" "}
         <code className="text-amber-50/90">content/experiences.json</code>.
       </p>
 
@@ -669,7 +669,7 @@ export function CertificationsPanel({
         section on the public About page (below Stack). Reorder, edit, delete, or add items here.
       </p>
       <p className={tipBox}>
-        Shared for every language — stored in{" "}
+        Shared for every language. Changes are stored in{" "}
         <code className="text-amber-50/90">content/certifications.json</code>. Section title and
         intro line are edited under Pages → About.
       </p>
@@ -943,7 +943,7 @@ export function EducationPanel({
         here.
       </p>
       <p className={tipBox}>
-        Shared for every language — stored in{" "}
+        Shared for every language. Changes are stored in{" "}
         <code className="text-amber-50/90">content/education.json</code>. Section title and intro line
         are edited under Pages → About.
       </p>
@@ -1551,7 +1551,7 @@ export function ProjectsPanel({
             <option value="">Select a project…</option>
             {rows.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.id} — {r.project.name}
+                {r.id}: {r.project.name}
               </option>
             ))}
           </select>
@@ -1781,7 +1781,7 @@ function AboutPageFields({
         <EditorSectionHeader
           icon={Heading2}
           title="Page header"
-          description="Main title and line under it — matches the H1 and subtitle on /about."
+          description="Main title and line under it match the H1 and subtitle on /about."
         />
         <div className="grid gap-4">
           <label className="flex flex-col gap-1.5">
@@ -1808,7 +1808,7 @@ function AboutPageFields({
         <EditorSectionHeader
           icon={ImageIcon}
           title="Profile & introduction"
-          description="Square crop on the site. Upload stays under public/uploads — paste an HTTPS URL if you prefer."
+          description="Square crop on the site. Upload stays under public/uploads. Paste an HTTPS URL if you prefer."
         />
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
           <div className="flex flex-col">
@@ -2097,55 +2097,14 @@ export function PagesPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className={introText}>
-        {pageSlug === "about" ? (
-          <>
-            <strong className="font-medium text-white/70">SEO</strong> controls the browser tab title
-            and snippet. Content below is grouped like your public About page (header, photo + intro,
-            stack, optional MDC).
-          </>
-        ) : (
-          <>
-            Choose a route and edit the fields below. The{" "}
-            <strong className="font-medium text-white/70">About</strong> page uses a richer editor with
-            sections; other routes use a simple list of fields.{" "}
-            <strong className="font-medium text-white/70">SEO</strong> sets the browser tab title and
-            search description.
-          </>
-        )}
-      </p>
       {loading ? (
         <p className="text-sm text-white/55" role="status">
           Loading page…
         </p>
       ) : (
         <>
-          <p className="text-sm font-medium text-white/70">{def.group}</p>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className={labelText}>SEO title</span>
-              <input
-                value={metaTitle}
-                onChange={(e) => setMetaTitle(e.target.value)}
-                className={inputCls}
-                placeholder="Browser tab & search title"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className={labelText}>SEO description</span>
-              <textarea
-                value={metaDesc}
-                onChange={(e) => setMetaDesc(e.target.value)}
-                rows={3}
-                className={inputCls}
-                placeholder="Short summary for search and social previews"
-              />
-            </label>
-          </div>
-
-          <div className="flex flex-col gap-5 border-t border-white/10 pt-6">
-            <h3 className={sectionTitle}>Page content</h3>
+          <div className="flex flex-col gap-5">
+            <h2 className="text-lg font-semibold text-white">{def.group}</h2>
             {pageSlug === "about" ? (
               <AboutPageFields slots={slots} setSlot={setSlot} setErr={setErr} />
             ) : (
@@ -2180,12 +2139,28 @@ export function PagesPanel({
             )}
           </div>
 
+          <details className="rounded-xl border border-white/10 px-4">
+            <summary className="cursor-pointer py-4 text-sm font-medium">Search &amp; sharing</summary>
+            <div className="grid gap-4 pb-4">
+              <label className="grid gap-1.5">
+                <span className={labelText}>SEO title</span>
+                <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)}
+                  className={inputCls} placeholder="Browser tab & search title" />
+              </label>
+              <label className="grid gap-1.5">
+                <span className={labelText}>SEO description</span>
+                <textarea value={metaDesc} onChange={(e) => setMetaDesc(e.target.value)}
+                  rows={3} className={inputCls} placeholder="Short summary for search and social previews" />
+              </label>
+            </div>
+          </details>
+
           <button
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
             className="w-max text-left text-sm font-medium text-white/55 underline decoration-white/25 underline-offset-4 hover:text-white/80"
           >
-            {showAdvanced ? "Hide advanced JSON" : "Advanced — extra MDC slots (JSON)"}
+            {showAdvanced ? "Hide advanced JSON" : "Advanced: extra MDC slots (JSON)"}
           </button>
           {showAdvanced ? (
             <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 p-4">
@@ -2401,7 +2376,7 @@ export function ArticlesPanel({
             <option value="">New article…</option>
             {list.map((a) => (
               <option key={a.slug} value={a.slug}>
-                {a.slug} — {a.meta.title}
+                {a.slug}: {a.meta.title}
               </option>
             ))}
           </select>
@@ -2442,7 +2417,7 @@ export function ArticlesPanel({
           value={image}
           onChange={setImage}
           setErr={setErr}
-          helper="Used on the writing grid and article header. JPEG, PNG, WebP, GIF, AVIF, or SVG — max 4 MB."
+          helper="Used on the writing grid and article header. JPEG, PNG, WebP, GIF, AVIF, or SVG (max 4 MB)."
         />
         <label className="flex flex-col gap-1.5 sm:col-span-2">
           <span className={labelText}>Tags</span>

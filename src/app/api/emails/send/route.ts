@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       <ul>
         <li>Name: ${fullname}</li>
         <li>Email: ${email}</li>
-        <li>Phone: ${phone ?? "—"}</li>
+        <li>Phone: ${phone ?? "Not provided"}</li>
         <li>Subject: ${subject}</li>
         <li>Message: ${message}</li>
       </ul>

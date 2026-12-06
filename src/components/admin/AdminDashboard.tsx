@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BookOpen, BriefcaseBusiness, FileText, FolderOpen, GraduationCap, Layers, Medal, MessageCircle } from "lucide-react";
+import Link from "next/link";
 import {
   ArticlesPanel,
   CertificationsPanel,
@@ -16,79 +18,21 @@ import {
 import type { PageEditorSlug } from "@/components/admin/pageEditorConfig";
 import { AdminContentLocaleProvider, useAdminContentLocale } from "@/components/admin/AdminContentLocale";
 import { AdminLogo } from "@/components/admin/AdminLogo";
-import {
-  dashboardTab,
-  dashboardTabActive,
-  dashboardTabIdle,
-  labelText,
-  panelCard,
-} from "@/components/admin/adminUi";
-import type { Locale } from "@/lib/types";
+import { selectCls } from "@/components/admin/adminFetch";
+import { panelCard, sectionTitle } from "@/components/admin/adminUi";
 
-type Tab =
-  | "pages"
-  | "projects"
-  | "faq"
-  | "stack"
-  | "experiences"
-  | "education"
-  | "certifications"
-  | "articles";
-
-const TABS: { id: Tab; label: string; description: string }[] = [
-  {
-    id: "pages",
-    label: "Pages",
-    description:
-      "Main site copy and SEO for Home, Works, Writing, About, and Contact—no code required.",
-  },
-  {
-    id: "projects",
-    label: "Projects",
-    description:
-      "Portfolio items on the Works page and home list. Pick a card, edit fields, or add a new project file.",
-  },
-  {
-    id: "faq",
-    label: "FAQ",
-    description:
-      "Homepage questions and answers. The editor uses JSON: keep commas and brackets valid.",
-  },
-  {
-    id: "stack",
-    label: "Stack",
-    description:
-      "Tool names and links for the About page text list. Shared JSON (name, link per row; icon id optional).",
-  },
-  {
-    id: "experiences",
-    label: "Experiences",
-    description:
-      "Work history shown on the About page. Reorder, edit, delete, or add entries — shared JSON.",
-  },
-  {
-    id: "education",
-    label: "Education",
-    description:
-      "Education history shown on the About page (between Experiences and Stack). Shared JSON (school, program, date, optional location).",
-  },
-  {
-    id: "certifications",
-    label: "Certifications",
-    description:
-      "Certificates and credentials below Stack on About. Shared JSON (name, issuer, date, optional link).",
-  },
-  {
-    id: "articles",
-    label: "Articles",
-    description: "Blog posts under Writing: metadata, tags, and full Markdown body.",
-  },
-];
-
-const CONTENT_LANG_OPTIONS: { value: Locale; label: string }[] = [
-  { value: "en", label: "English" },
-  { value: "lv", label: "Latviešu" },
-];
+const SECTIONS = [
+  { id: "pages", label: "Pages", icon: FileText, group: "Site content" },
+  { id: "projects", label: "Projects", icon: FolderOpen, group: "Site content" },
+  { id: "articles", label: "Articles", icon: BookOpen, group: "Site content" },
+  { id: "faq", label: "FAQ", icon: MessageCircle, group: "Site content" },
+  { id: "experiences", label: "Experiences", icon: BriefcaseBusiness, group: "About profile" },
+  { id: "education", label: "Education", icon: GraduationCap, group: "About profile" },
+  { id: "stack", label: "Stack", icon: Layers, group: "About profile" },
+  { id: "certifications", label: "Certifications", icon: Medal, group: "About profile" },
+] as const;
+const GROUPS = ["Site content", "About profile"] as const;
+type Tab = (typeof SECTIONS)[number]["id"];
 
 function AdminDashboardInner() {
   const { locale, setLocale } = useAdminContentLocale();
@@ -116,154 +60,97 @@ function AdminDashboardInner() {
     router.refresh();
   }
 
-  const activeMeta = TABS.find((t) => t.id === tab)!;
+  const active = SECTIONS.find((s) => s.id === tab)!;
 
   return (
-    <div className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
-      <header className="flex flex-col gap-5 border-b border-white/10 pb-8 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <AdminLogo size={12} />
-          <div>
-            <h1 className="font-newsreader text-xl font-medium text-white sm:text-2xl">
-              Content
-            </h1>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-white/50">
-              Copy and data for the selected language live under{" "}
-              <code className="rounded bg-white/10 px-1 py-0.5 text-xs text-white/70">
-                content/{locale}
-              </code>
-              . Save after each section—there is no auto-save.
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-stretch gap-4 sm:items-end">
-          <div
-            className="flex flex-col gap-2"
-            role="group"
-            aria-label="Content language"
-          >
-            <span className={`${labelText} text-xs text-white/50`}>Language</span>
-            <div className="flex flex-wrap gap-1.5">
-              {CONTENT_LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={locale === opt.value}
-                  onClick={() => setLocale(opt.value)}
-                  className={`${dashboardTab} ${locale === opt.value ? dashboardTabActive : dashboardTabIdle}`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="rounded-lg border border-white/20 px-3 py-2 text-sm text-white/80 transition-colors hover:bg-white/8"
-          >
-            Log out
-          </button>
-        </div>
+    <div className="mx-auto min-h-screen max-w-7xl px-4 sm:px-8">
+      <header className="flex flex-wrap items-center gap-x-4 border-b border-white/10 py-3">
+        <AdminLogo size={8} />
+        <span className="mr-auto font-semibold tracking-tight">Portfolio studio</span>
+        <Link href={`/${locale}`} className="py-3 text-sm text-white/75 hover:text-white">View site</Link>
+        <button type="button" onClick={() => void logout()} className="py-3 text-sm text-white/60 hover:text-white">
+          Log out
+        </button>
       </header>
-
-      <nav
-        className="mt-8 flex flex-col gap-5 border-b border-white/10 pb-6"
-        aria-label="Admin navigation"
-      >
-        <div className="flex flex-col gap-2">
-          <span className={`${labelText} text-xs text-white/45`}>Editor</span>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Editor sections">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                id={`admin-tab-${t.id}`}
-                aria-controls={`admin-panel-${t.id}`}
-                onClick={() => selectTab(t.id)}
-                className={`${dashboardTab} ${tab === t.id ? dashboardTabActive : dashboardTabIdle}`}
-              >
-                {t.label}
-              </button>
+      <div className="grid items-start gap-5 py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 md:py-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label="Workspace sections" className="md:sticky md:top-5">
+          <label className="grid gap-1.5 md:hidden">
+            <span className={sectionTitle}>Workspace section</span>
+            <select className={selectCls} value={tab} onChange={(e) => {
+              const next = SECTIONS.find((s) => s.id === e.target.value);
+              if (next) selectTab(next.id);
+            }}>
+              {GROUPS.map(group => <optgroup key={group} label={group}>
+                {SECTIONS.filter(s => s.group === group).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </optgroup>)}
+            </select>
+          </label>
+          <div className="hidden space-y-7 md:block">
+            {GROUPS.map(group => (
+              <div key={group}>
+                <p className={`${sectionTitle} mb-2 px-3`}>{group}</p>
+                {SECTIONS.filter(s => s.group === group).map(({ id, label, icon: Icon }) => (
+                  <button key={id} type="button" aria-current={tab === id ? "true" : undefined}
+                    onClick={() => selectTab(id)}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white aria-[current=true]:bg-teal-300/10 aria-[current=true]:text-teal-200">
+                    <Icon aria-hidden size={16} />{label}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
-        </div>
-        {tab === "pages" ? (
-          <div className="flex flex-col gap-2">
-            <span className={`${labelText} text-xs text-white/45`}>Site page</span>
-            <div
-              className="flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Pages to edit"
-            >
-              {PAGE_OPTIONS.map((p) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={pageSlug === p.slug}
-                  id={`admin-page-${p.slug}`}
-                  onClick={() => {
-                    setErr(null);
-                    setPageSlug(p.slug);
-                  }}
-                  className={`${dashboardTab} ${pageSlug === p.slug ? dashboardTabActive : dashboardTabIdle}`}
-                >
-                  {p.label}
-                </button>
-              ))}
+        </nav>
+        <main className="min-w-0 space-y-5">
+          <header className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={sectionTitle}>{active.group}</p>
+              <h1 className="mt-1 text-3xl font-semibold tracking-tight">{active.label}</h1>
+              <p className="mt-2 text-sm text-zinc-400">Save your changes before switching editors.</p>
             </div>
-          </div>
-        ) : null}
-        <p
-          id={`admin-tab-desc-${tab}`}
-          className="text-sm leading-relaxed text-white/45"
-          aria-live="polite"
-        >
-          {activeMeta.description}
-        </p>
-      </nav>
-
-      <div className={`${panelCard} mt-6`}>
-        {status ? (
-          <div
-            className="mb-6 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100"
-            role="status"
-            aria-live="polite"
-          >
-            {status}
-          </div>
-        ) : null}
-        {err ? (
-          <div
-            className="mb-6 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100"
-            role="alert"
-          >
-            <p className="font-medium text-red-50">Something went wrong</p>
-            <p className="mt-1 whitespace-pre-wrap text-red-100/90">{err}</p>
-          </div>
-        ) : null}
-
-        <div
-          role="tabpanel"
-          id={`admin-panel-${tab}`}
-          aria-labelledby={`admin-tab-${tab}`}
-        >
-          {tab === "pages" ? (
-            <PagesPanel pageSlug={pageSlug} flash={flash} setErr={setErr} />
+            <div className="flex flex-wrap items-end gap-3">
+              {tab === "pages" && <label className="grid gap-1.5">
+                <span className={sectionTitle}>Site page</span>
+                <select value={pageSlug} className={selectCls} onChange={(e) => {
+                  const page = PAGE_OPTIONS.find(p => p.slug === e.target.value);
+                  if (page) { setErr(null); setStatus(null); setPageSlug(page.slug); }
+                }}>
+                  {PAGE_OPTIONS.map(p => <option key={p.slug} value={p.slug}>{p.label}</option>)}
+                </select>
+              </label>}
+              {active.group === "Site content" ? <label className="grid gap-1.5">
+                <span className={sectionTitle}>Language</span>
+                <select value={locale} className={selectCls} onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === "en" || value === "lv") { setErr(null); setStatus(null); setLocale(value); }
+                }}>
+                  <option value="en">English</option>
+                  <option value="lv">Latviešu</option>
+                </select>
+              </label> : <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs text-zinc-300">Shared across languages</span>}
+            </div>
+          </header>
+          {status && !err ? (
+            <div className="pointer-events-none fixed right-4 bottom-4 z-50 rounded-xl border border-teal-300/30 bg-zinc-900 px-4 py-3 text-sm text-teal-100 shadow-xl" role="status">
+              {status}
+            </div>
           ) : null}
-          {tab === "projects" ? <ProjectsPanel flash={flash} setErr={setErr} /> : null}
-          {tab === "faq" ? <FaqPanel flash={flash} setErr={setErr} /> : null}
-          {tab === "stack" ? <StackPanel flash={flash} setErr={setErr} /> : null}
-          {tab === "experiences" ? <ExperiencesPanel flash={flash} setErr={setErr} /> : null}
-          {tab === "education" ? <EducationPanel flash={flash} setErr={setErr} /> : null}
-          {tab === "certifications" ? (
-            <CertificationsPanel flash={flash} setErr={setErr} />
-          ) : null}
-          {tab === "articles" ? <ArticlesPanel flash={flash} setErr={setErr} /> : null}
-        </div>
+          <div className={panelCard}>
+            {err ? (
+              <div className="mb-6 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100" role="alert">
+                <p className="font-medium">Something went wrong</p>
+                <p className="mt-1 whitespace-pre-wrap">{err}</p>
+              </div>
+            ) : null}
+            {tab === "pages" ? <PagesPanel pageSlug={pageSlug} flash={flash} setErr={setErr} /> : null}
+            {tab === "projects" ? <ProjectsPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "faq" ? <FaqPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "stack" ? <StackPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "experiences" ? <ExperiencesPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "education" ? <EducationPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "certifications" ? <CertificationsPanel flash={flash} setErr={setErr} /> : null}
+            {tab === "articles" ? <ArticlesPanel flash={flash} setErr={setErr} /> : null}
+          </div>
+        </main>
       </div>
     </div>
   );

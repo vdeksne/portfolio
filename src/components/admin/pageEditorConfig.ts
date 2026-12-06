@@ -26,7 +26,7 @@ export type PageEditorDefinition = {
 export const PAGE_EDITOR: Record<PageEditorSlug, PageEditorDefinition> = {
   home: {
     block: "home",
-    group: "Home — hero",
+    group: "Home: hero",
     fields: [
       { key: "hero_title", label: "Headline", rows: 2 },
       {
@@ -39,7 +39,7 @@ export const PAGE_EDITOR: Record<PageEditorSlug, PageEditorDefinition> = {
   },
   works: {
     block: "works",
-    group: "Works — page header",
+    group: "Works: page header",
     fields: [
       { key: "title", label: "Page title", rows: 1 },
       { key: "subtitle", label: "Subtitle", rows: 3 },
@@ -47,7 +47,7 @@ export const PAGE_EDITOR: Record<PageEditorSlug, PageEditorDefinition> = {
   },
   writing: {
     block: "writing",
-    group: "Writing — page header",
+    group: "Writing: page header",
     fields: [
       { key: "title", label: "Page title", rows: 1 },
       { key: "subtitle", label: "Subtitle", rows: 3 },
@@ -55,7 +55,7 @@ export const PAGE_EDITOR: Record<PageEditorSlug, PageEditorDefinition> = {
   },
   about: {
     block: "about",
-    group: "About — headline, photo, bio, education, stack, certifications, experiences",
+    group: "About: headline, photo, bio, education, stack, certifications, experiences",
     fields: [
       { key: "title", label: "Page title", rows: 1 },
       { key: "subtitle", label: "Subtitle", rows: 2 },
@@ -129,7 +129,7 @@ export const PAGE_EDITOR: Record<PageEditorSlug, PageEditorDefinition> = {
   },
   contact: {
     block: "contact",
-    group: "Contact — page header",
+    group: "Contact: page header",
     fields: [
       { key: "title", label: "Page title", rows: 1 },
       { key: "subtitle", label: "Subtitle", rows: 3 },

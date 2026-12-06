@@ -70,7 +70,7 @@ const url = normalizeNeonConnectionString(raw);
 if (!url.startsWith("postgres")) {
   console.error(
     "DATABASE_URL must be a postgres URL (postgresql://…), not a shell command.\n" +
-      "From Neon: copy only the connection string, or paste `psql '…'` — this script strips the psql wrapper.",
+      "From Neon: copy only the connection string, or paste `psql '…'`. This script strips the psql wrapper.",
   );
   process.exit(1);
 }

@@ -5,7 +5,7 @@ import { put } from "@vercel/blob";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { getDb } from "@/lib/db";
 
-/** Local: `public/uploads`. Production (Vercel): set `BLOB_READ_WRITE_TOKEN` (Blob store) — disk writes are not supported. */
+/** Local: `public/uploads`. Production (Vercel): set `BLOB_READ_WRITE_TOKEN` (Blob store); disk writes are not supported. */
 export const runtime = "nodejs";
 
 /** Stay under typical serverless request body limits (~4.5 MB on Vercel). */
@@ -52,7 +52,7 @@ function extFromFilename(filename: string): string | null {
   return EXT_FROM_NAME.get(m[1]) ?? null;
 }
 
-/** Detect HEIC/HEIF (common iPhone default) — we don’t transcode. */
+/** Detect HEIC/HEIF (common iPhone default); we don’t transcode. */
 function isHeicHeif(buf: Buffer): boolean {
   if (buf.length < 12) return false;
   if (buf.subarray(4, 8).toString("ascii") !== "ftyp") return false;
@@ -145,7 +145,7 @@ export async function POST(req: Request) {
   const denied = await requireCmsAuth();
   if (denied) return denied;
 
-  /** Production/preview serverless: disk is read-only — Blob required unless token set. `vercel dev` uses VERCEL_ENV=development and can write public/uploads. */
+  /** Production/preview serverless: disk is read-only; Blob required unless token set. `vercel dev` uses VERCEL_ENV=development and can write public/uploads. */
   const blobRequiredOnVercel =
     process.env.VERCEL === "1" &&
     process.env.VERCEL_ENV !== "development" &&

@@ -41,11 +41,10 @@ export function LoginForm() {
         <AdminLogo size={12} />
         <div className="text-center">
           <h1 className="font-newsreader text-2xl font-medium text-white sm:text-3xl">
-            Content admin
+            Portfolio studio
           </h1>
           <p className={`${introText} mx-auto mt-3 max-w-sm text-center`}>
-            Sign in with the password from <code className="text-white/65">CMS_SECRET</code> in
-            your environment.
+            Sign in to edit your portfolio.
           </p>
         </div>
       </div>
