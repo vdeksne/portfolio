@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { getFaq, getPageByRoute, listProjects } from "@/lib/content";
 import type { Locale } from "@/lib/types";
 import { siteConfig } from "@/lib/site-config";
@@ -6,13 +7,15 @@ import { HomeSection } from "@/components/Home/HomeSection";
 
 export const dynamic = "force-dynamic";
 
+const getHomePage = cache((locale: Locale) => getPageByRoute(locale, ""));
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const page = await getPageByRoute(locale, "");
+  const page = await getHomePage(locale);
   return {
     title: page?.meta.title,
     description: page?.meta.description,
@@ -45,9 +48,11 @@ export default async function HomePage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  const page = await getPageByRoute(locale, "");
+  const [page, projects] = await Promise.all([
+    getHomePage(locale),
+    listProjects(locale),
+  ]);
   if (!page) throw new Error("Missing home content");
-  const projects = await listProjects(locale);
   const faq = getFaq(locale);
   const { hero_title: heroTitle, hero_subtitle: heroSubtitle } = page.slots;
   if (!heroTitle || !heroSubtitle) throw new Error("Home slots missing");
