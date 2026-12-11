@@ -558,11 +558,31 @@ export function HomeGlobe() {
 
       renderer.render(scene, camera);
     };
-    frameRef.current = requestAnimationFrame(animate);
+    let visible = false;
+    const syncAnimation = () => {
+      if (visible && !document.hidden) {
+        if (!frameRef.current) {
+          t0 = performance.now();
+          frameRef.current = requestAnimationFrame(animate);
+        }
+      } else {
+        cancelAnimationFrame(frameRef.current);
+        frameRef.current = 0;
+      }
+    };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    visibilityObserver.observe(container);
+    document.addEventListener("visibilitychange", syncAnimation);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncAnimation);
       window.removeEventListener("mousemove", mouseMove);
       window.removeEventListener("touchmove", touchMove);
       window.removeEventListener("touchstart", touchMove);

@@ -116,7 +116,7 @@ export function Navbar() {
                     <Link
                       key={item.name}
                       href={href}
-                      prefetch
+                      prefetch={false}
                       className={clsx(
                         "max-[888px]:snap-start",
                         "inline-flex shrink-0 items-center justify-center font-medium tracking-wide uppercase motion-safe:transition-[color,text-decoration-color]",
