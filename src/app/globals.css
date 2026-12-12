@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-newsreader: "Manrope", serif;
-  --font-geist: "Manrope", sans-serif;
-  --font-mono: "Source Code Pro", monospace;
+  --font-newsreader: var(--font-manrope), serif;
+  --font-geist: var(--font-manrope), sans-serif;
+  --font-mono: var(--font-source-code-pro), monospace;
 
   --color-main: var(--ui-bg);
 }

@@ -20,6 +20,8 @@ export function HomeSection({
   projects,
   faq,
 }: HomeSectionProps) {
+  const titleParts = heroTitle.match(/^([\s\S]*?[.!?…])(\s+)(\S[\s\S]*)$/u);
+
   return (
     <section className="relative min-w-0 overflow-x-hidden">
       <HomeStarCursor />
@@ -50,10 +52,17 @@ export function HomeSection({
             style={{ "--stagger": 1, "--delay": "10ms" } as CSSProperties}
             data-animate
           >
-            <h1 className="text-balance text-left text-2xl font-medium leading-tight text-[var(--font-primary)] sm:text-3xl sm:leading-snug lg:text-4xl lg:leading-snug xl:text-5xl">
-              {heroTitle}
+            <h1 className="text-balance wrap-anywhere text-left text-[clamp(2rem,7vw,2.75rem)] font-light leading-[1.13] tracking-[-0.045em] text-[var(--font-primary)] sm:text-[clamp(2.5rem,4.5vw,4rem)] sm:leading-[1.1]">
+              {titleParts ? (
+                <>
+                  {titleParts[1]}{titleParts[2]}
+                  <span className="mt-2 block font-serif font-normal italic tracking-[-0.035em] text-[color-mix(in_oklab,var(--font-primary)_80%,transparent)] sm:mt-3">
+                    {titleParts[3]}
+                  </span>
+                </>
+              ) : heroTitle}
             </h1>
-            <h2 className="mt-5 max-w-xl text-left text-base leading-relaxed text-(--font-primary) antialiased sm:mt-6 sm:max-w-2xl md:max-w-3xl sm:text-lg sm:leading-relaxed">
+            <h2 className="mt-6 max-w-xl border-l border-[color-mix(in_oklab,var(--font-primary)_30%,transparent)] pl-4 text-left text-base font-normal leading-relaxed text-[color-mix(in_oklab,var(--font-primary)_78%,transparent)] antialiased sm:mt-8 sm:max-w-2xl sm:pl-5 sm:text-lg">
               {heroSubtitle}
             </h2>
           </div>
