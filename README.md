@@ -32,6 +32,7 @@ pnpm list react react-dom next
 
 - **Node.js** 20+ (recommended)
 - **pnpm** 9+ (`corepack enable` or install from [pnpm.io](https://pnpm.io)). This repo lists pnpm in `packageManager`; using **`npm install`** on a pnpm layout can trigger npm bugs (e.g. `edgesOut`). Prefer **`pnpm install`**.
+- Internet access to Google Fonts during builds; Next.js downloads and self-hosts the fonts.
 
 ## Quick setup
 

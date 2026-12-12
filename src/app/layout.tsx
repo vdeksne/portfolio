@@ -1,9 +1,21 @@
-/* The root layout loads these fonts for every route. */
-/* eslint-disable @next/next/no-page-custom-font */
 import type { Metadata } from "next";
+import { Manrope, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/site-config";
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const sourceCodePro = Source_Code_Pro({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-code-pro",
+  display: "swap",
+});
 
 const metadataBaseUrl = (
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || siteConfig.seo.url
@@ -49,17 +61,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className="dark font-geist text-left text-[var(--font-primary)] transition-colors duration-300 selection:bg-white/60 selection:text-zinc-800"
+      className={`${manrope.variable} ${sourceCodePro.variable} dark font-geist text-left text-[var(--font-primary)] transition-colors duration-300 selection:bg-white/60 selection:text-zinc-800`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap"
-        />
-      </head>
       <body className="relative min-h-screen antialiased">{children}</body>
     </html>
   );
