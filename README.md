@@ -86,9 +86,54 @@ pnpm list react react-dom next
 | `pnpm dev` | Dev server (Turbopack). |
 | `pnpm build` | Production build. |
 | `pnpm start` | Run the production server (after `build`). |
-| `pnpm lint` | ESLint. |
+| `pnpm lint` | ESLint (`eslint .`; use `pnpm exec eslint src/` to lint source files only). |
 | `pnpm typecheck` | TypeScript check (`tsc --noEmit`). |
+| `pnpm storybook` | Start Storybook dev server on port 6006. |
+| `pnpm build-storybook` | Build static Storybook bundle. |
 | `pnpm run db:migrate` | Create Neon tables (needs `DATABASE_URL`). |
+
+## Testing and verification
+
+There are no standalone unit-test files (`*.test.ts`) yet; verification covers typechecking, linting, Storybook component tests, production builds, and Lighthouse:
+
+1. **Typecheck and lint**
+
+   ```bash
+   pnpm typecheck
+   pnpm exec eslint src/
+   ```
+
+2. **Production build check**
+
+   ```bash
+   pnpm build
+   pnpm start
+   ```
+
+   Then check `http://localhost:3000/en`, `http://localhost:3000/lv`, `http://localhost:3000/robots.txt`, and `http://localhost:3000/sitemap.xml`.
+
+3. **Storybook and Vitest browser tests**
+
+   ```bash
+   pnpm storybook
+   ```
+
+   To run the Storybook stories as headless Chromium tests via Vitest (configured in `vitest.config.ts`):
+
+   ```bash
+   pnpm exec playwright install chromium   # first time only
+   pnpm exec vitest run
+   ```
+
+4. **Core Web Vitals (Lighthouse)**
+
+   Always measure against a production build (`pnpm build && pnpm start`), not `pnpm dev`:
+
+   ```bash
+   npx lighthouse http://localhost:3000/en --view
+   ```
+
+   Or open Chrome DevTools on the running production URL and run the **Lighthouse** panel (Mobile and Desktop).
 
 ## Project structure (high level)
 

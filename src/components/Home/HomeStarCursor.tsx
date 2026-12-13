@@ -1,21 +1,30 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./HomeStarCursor.module.css";
 
 const particleCount = 96;
 
 export function HomeStarCursor() {
+  const [enabled, setEnabled] = useState(false);
   const trail = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
+    const sync = () => setEnabled(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
     const layer = trail.current;
     const head = dot.current;
     if (!layer || !head) return;
 
     const root = document.documentElement;
-    const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
     let next = 0;
     let previous: { x: number; y: number; time: number } | undefined;
 
@@ -63,25 +72,19 @@ export function HomeStarCursor() {
       if (!event.relatedTarget) reset();
     }
 
-    function sync() {
-      window.removeEventListener("pointermove", move);
-      reset();
-      if (media.matches) window.addEventListener("pointermove", move, { passive: true });
-    }
-
-    sync();
-    media.addEventListener("change", sync);
+    window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("blur", reset);
     window.addEventListener("pointerout", leave);
     return () => {
       root.classList.remove(styles.active);
-      media.removeEventListener("change", sync);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("blur", reset);
       window.removeEventListener("pointerout", leave);
       reset();
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
