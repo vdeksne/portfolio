@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Manrope, Source_Code_Pro } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 import type { ReactNode } from "react";
+import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
 
 const manrope = Manrope({
@@ -57,10 +59,19 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // next-intl's middleware sets this on locale routes; other paths use the default locale.
+  const requestLocale = (await headers()).get("X-NEXT-INTL-LOCALE");
+  const lang =
+    routing.locales.find((locale) => locale === requestLocale) ??
+    routing.defaultLocale;
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${manrope.variable} ${sourceCodePro.variable} dark font-geist text-left text-[var(--font-primary)] transition-colors duration-300 selection:bg-white/60 selection:text-zinc-800`}
       suppressHydrationWarning
     >

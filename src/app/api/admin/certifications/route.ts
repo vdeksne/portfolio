@@ -1,4 +1,5 @@
-import { getCertifications, writeCertificationsFile } from "@/lib/content";
+import { getCertifications } from "@/lib/content";
+import { writeCertificationsFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { rejectIfVercelCmsFilesystemWrite } from "@/lib/cms/vercel-readonly-guard";
 import { certificationsSchema } from "@/lib/cms/schemas";

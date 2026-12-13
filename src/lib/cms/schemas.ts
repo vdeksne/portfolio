@@ -6,7 +6,7 @@ import type {
   FaqData,
   PageMeta,
   Project,
-} from "@/lib/content";
+} from "@/lib/types";
 
 export const localeSchema = z.enum(["en", "lv"]);
 

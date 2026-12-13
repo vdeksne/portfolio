@@ -1,4 +1,5 @@
-import { getEducationResolved, writeEducationFile } from "@/lib/content";
+import { getEducationResolved } from "@/lib/content";
+import { writeEducationFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { upsertCmsJsonDoc } from "@/lib/cms-json-docs-db";
 import { getDb } from "@/lib/db";

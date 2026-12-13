@@ -4,8 +4,7 @@ import { HomeFaq } from "@/components/Home/HomeFaq";
 import { HomeGlobeDynamic } from "@/components/Home/HomeGlobeDynamic";
 import { HomeProjects } from "@/components/Home/HomeProjects";
 import { HomeStarCursor } from "@/components/Home/HomeStarCursor";
-import type { FaqData } from "@/lib/content";
-import type { Project } from "@/lib/content";
+import type { FaqData, Project } from "@/lib/types";
 
 type HomeSectionProps = {
   heroTitle: string;

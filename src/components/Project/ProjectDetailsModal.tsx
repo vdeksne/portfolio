@@ -5,7 +5,7 @@ import Image from "next/image";
 import clsx from "clsx";
 import { ArrowRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Project } from "@/lib/content";
+import type { Project } from "@/lib/types";
 
 function useLockBodyScroll(locked: boolean) {
   useEffect(() => {

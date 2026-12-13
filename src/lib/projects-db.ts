@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import type { Locale } from "@/lib/types";
-import type { Project, ProjectFileRow } from "@/lib/content";
+import type { Project, ProjectFileRow } from "@/lib/types";
 
 function safeJsonObject<T extends Record<string, unknown>>(v: unknown): T | null {
   if (!v) return null;

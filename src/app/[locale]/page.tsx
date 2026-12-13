@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { getFaq, getPageByRoute, listProjects } from "@/lib/content";
 import type { Locale } from "@/lib/types";
 import { siteConfig } from "@/lib/site-config";
@@ -7,15 +7,13 @@ import { HomeSection } from "@/components/Home/HomeSection";
 
 export const dynamic = "force-dynamic";
 
-const getHomePage = cache((locale: Locale) => getPageByRoute(locale, ""));
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const page = await getHomePage(locale);
+  const page = await getPageByRoute(locale, "");
   return {
     title: page?.meta.title,
     description: page?.meta.description,
@@ -61,7 +59,7 @@ async function HomePageContent({
 }) {
   const { locale } = await params;
   const [page, projects] = await Promise.all([
-    getHomePage(locale),
+    getPageByRoute(locale, ""),
     listProjects(locale),
   ]);
   if (!page) throw new Error("Missing home content");

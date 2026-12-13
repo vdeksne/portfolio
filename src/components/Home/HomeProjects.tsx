@@ -3,7 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import type { Project } from "@/lib/content";
+import type { Project } from "@/lib/types";
 
 export function HomeProjects({ projects }: { projects: Project[] }) {
   const t = useTranslations();

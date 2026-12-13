@@ -1,7 +1,5 @@
-import {
-  writeArticleFile,
-  listArticles,
-} from "@/lib/content";
+import { listArticles } from "@/lib/content";
+import { writeArticleFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { rejectIfVercelCmsFilesystemWrite } from "@/lib/cms/vercel-readonly-guard";
 import { articleCreateSchema } from "@/lib/cms/schemas";

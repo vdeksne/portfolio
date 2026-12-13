@@ -94,7 +94,7 @@ pnpm list react react-dom next
 
 - `src/app/` – App Router: `[locale]` routes, layouts, API routes.
 - `src/components/` – React UI components.
-- `src/lib/` – Site config, content loaders, MDC-style block parsing for section markdown.
+- `src/lib/` – Site config, read-only content loaders (`content.ts`), shared types (`types.ts`), CMS writes and admin helpers (`cms/`), MDC-style block parsing for section markdown.
 - `src/messages/` – next-intl JSON messages (`en`, `lv`).
 - `content/` – `en/` and `lv/` markdown + JSON (projects, FAQ); `stack.json` supplies linked tool names on About (minimal text list).
 - `public/icons/` – SVG icons for social and any non-About uses; About stack is text-only on the site.

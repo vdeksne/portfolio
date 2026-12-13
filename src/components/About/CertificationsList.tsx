@@ -1,4 +1,4 @@
-import type { Certification } from "@/lib/content";
+import type { Certification } from "@/lib/types";
 
 function certificationHref(link?: string): string | null {
   const t = link?.trim();
