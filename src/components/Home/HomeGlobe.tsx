@@ -74,12 +74,13 @@ function loadDataTexture(
   });
 }
 
-function getGlobePixelRatio(reduceMotion: boolean): number {
+function getGlobePixelRatio(reduceMotion: boolean, isSoftware = false): number {
   const dpr = window.devicePixelRatio || 1;
-  if (reduceMotion) return Math.min(dpr, 1.25);
-  if (window.matchMedia("(pointer: coarse)").matches) return Math.min(dpr, 1.5);
-  /* Desktops / trackpads: cap at 2x to keep fill-rate bounded on high-DPI displays. */
-  return Math.min(dpr, 2);
+  if (isSoftware) return Math.min(dpr, 1.5);
+  if (reduceMotion) return Math.min(dpr, 1.5);
+  if (window.matchMedia("(pointer: coarse)").matches) return Math.min(dpr, 2);
+  /* Desktops / trackpads: a bit above 2x helps avoid the screen-door effect on large globes. */
+  return Math.min(dpr, 2.75);
 }
 
 export function HomeGlobe() {
@@ -109,10 +110,20 @@ export function HomeGlobe() {
       antialias: true,
       powerPreference: "high-performance",
     });
+    const gl = renderer.getContext();
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    const unmaskedRenderer = debugInfo
+      ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? "")
+      : "";
+    const isSoftwareRenderer =
+      /swiftshader|llvmpipe|software|microsoft basic render/i.test(unmaskedRenderer);
+
     const resizeRenderer = () => {
       const w = container.clientWidth;
       const h = Math.max(container.clientHeight, 1);
-      renderer.setPixelRatio(getGlobePixelRatio(reduceMotionRef.current));
+      renderer.setPixelRatio(
+        getGlobePixelRatio(reduceMotionRef.current, isSoftwareRenderer),
+      );
       renderer.setSize(w, h);
     };
 
@@ -133,26 +144,10 @@ export function HomeGlobe() {
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    const gl = renderer.getContext();
-    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-    const unmaskedRenderer = debugInfo
-      ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? "")
-      : "";
-    const isSoftwareRenderer =
-      /swiftshader|llvmpipe|software|microsoft basic render/i.test(unmaskedRenderer);
-
-    // Lazy-create environment map only when light mode is active.
-    let pmrem: THREE.PMREMGenerator | null = null;
-    let envTex: THREE.Texture | null = null;
-    const ensureLightEnvironment = () => {
-      if (envTex) {
-        scene.environment = envTex;
-        return;
-      }
-      pmrem = new THREE.PMREMGenerator(renderer);
-      envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = envTex;
-    };
+    // Environment map for metallic/studio reflections in both dark and light modes.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.22);
     scene.add(ambient);
@@ -170,7 +165,8 @@ export function HomeGlobe() {
     group.scale.setScalar(0.88);
     scene.add(group);
 
-    const geometry = new THREE.SphereGeometry(1, 64, 64);
+    const sphereSegments = isSoftwareRenderer ? 64 : 128;
+    const geometry = new THREE.SphereGeometry(1, sphereSegments, sphereSegments);
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
     let disposed = false;
@@ -222,7 +218,7 @@ export function HomeGlobe() {
     const earth = new THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>(geometry, material);
     group.add(earth);
 
-    const cloudGeo = new THREE.SphereGeometry(1.012, 64, 64);
+    const cloudGeo = new THREE.SphereGeometry(1.012, sphereSegments, sphereSegments);
     const sunDir = new THREE.Vector3(4, 2.2, 5).normalize();
     const cloudMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -266,7 +262,8 @@ export function HomeGlobe() {
     const clouds = new THREE.Mesh(cloudGeo, cloudMat);
     group.add(clouds);
 
-    const atmosphereInnerGeo = new THREE.SphereGeometry(1.03, 32, 32);
+    const atmoInnerSegs = isSoftwareRenderer ? 32 : 80;
+    const atmosphereInnerGeo = new THREE.SphereGeometry(1.03, atmoInnerSegs, atmoInnerSegs);
     const atmosphereInnerMat = new THREE.MeshBasicMaterial({
       color: 0x5a9fe8,
       transparent: true,
@@ -278,7 +275,8 @@ export function HomeGlobe() {
     const atmosphereInner = new THREE.Mesh(atmosphereInnerGeo, atmosphereInnerMat);
     group.add(atmosphereInner);
 
-    const atmosphereOuterGeo = new THREE.SphereGeometry(1.06, 32, 32);
+    const atmoOuterSegs = isSoftwareRenderer ? 32 : 64;
+    const atmosphereOuterGeo = new THREE.SphereGeometry(1.06, atmoOuterSegs, atmoOuterSegs);
     const atmosphereOuterMat = new THREE.MeshBasicMaterial({
       color: 0x6ca8ff,
       transparent: true,
@@ -292,7 +290,6 @@ export function HomeGlobe() {
 
     const textureDisposables: THREE.Texture[] = [];
 
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const saveData = Boolean(
       (navigator as { connection?: { saveData?: boolean } }).connection?.saveData,
     );
@@ -341,7 +338,7 @@ export function HomeGlobe() {
           }
         };
 
-        if (isCoarsePointer) {
+        if (saveData) {
           await loadFallbackClouds();
         } else {
           try {
@@ -388,7 +385,7 @@ export function HomeGlobe() {
     void boot();
 
     const starsGeo = new THREE.BufferGeometry();
-    const starCount = 1200;
+    const starCount = isSoftwareRenderer ? 1200 : 3600;
     const positions = new Float32Array(starCount * 3);
     const magnitudes = new Float32Array(starCount);
     const colors = new Float32Array(starCount * 3);
@@ -449,12 +446,6 @@ export function HomeGlobe() {
       // Dark is the current baseline; light mode needs more contrast and fewer "space" cues.
       renderer.toneMappingExposure = light ? 1.04 : 0.88;
 
-      if (light) {
-        ensureLightEnvironment();
-      } else {
-        scene.environment = null;
-      }
-
       ambient.intensity = light ? 0.75 : 0.22;
       if (light) key.position.set(-4.5, 3.2, 2.2);
       else key.position.set(4, 2.2, 5);
@@ -473,14 +464,14 @@ export function HomeGlobe() {
 
       cloudMat.uniforms.uOpacity.value = light ? 0.16 : 0.72;
 
-      // Dark mode: black metallic product globe using direct lights without PMREM.
+      // Dark mode: black metallic product globe.
       if (!light) {
         material.color.set(0x0b0b10);
         material.metalness = 0.92;
         material.roughness = 0.28;
         material.clearcoat = 0.5;
         material.clearcoatRoughness = 0.24;
-        material.envMapIntensity = 0.25;
+        material.envMapIntensity = 1.05;
         material.normalScale.setScalar(0.42);
         material.needsUpdate = true;
       }
@@ -562,8 +553,7 @@ export function HomeGlobe() {
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
-    let animationPaused = isSoftwareRenderer;
-    let slowFrameCount = 0;
+    const animationPaused = isSoftwareRenderer;
     let t0 = performance.now();
     let visible = false;
 
@@ -598,23 +588,9 @@ export function HomeGlobe() {
 
       stars.rotation.y += delta * 0.018 * slow;
 
-      const renderStart = performance.now();
       renderer.render(scene, camera);
-      const renderMs = performance.now() - renderStart;
 
-      if (renderMs > 35) {
-        slowFrameCount += 1;
-      } else {
-        slowFrameCount = 0;
-      }
-
-      if (isSoftwareRenderer || slowFrameCount >= 2) {
-        animationPaused = true;
-        frameRef.current = 0;
-        return;
-      }
-
-      if (visible && !document.hidden && !disposed) {
+      if (visible && !document.hidden && !disposed && !animationPaused) {
         frameRef.current = requestAnimationFrame(animate);
       } else {
         frameRef.current = 0;
