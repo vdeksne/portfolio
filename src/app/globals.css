@@ -326,13 +326,13 @@ html.light .faq-tab:hover {
 
 [data-animate] {
   --stagger: 0;
-  --delay: 180ms;
+  --delay: 80ms;
   --start: 0ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-animate] {
-    animation: enter 0.6s both;
+    animation: enter 0.35s both;
     animation-delay: calc(var(--stagger) * var(--delay) + var(--start));
   }
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { getFaq, getPageByRoute, listProjects } from "@/lib/content";
 import type { Locale } from "@/lib/types";
 import { siteConfig } from "@/lib/site-config";
@@ -40,19 +39,7 @@ export async function generateMetadata({
   };
 }
 
-export default function HomePage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  return (
-    <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
-      <HomePageContent params={params} />
-    </Suspense>
-  );
-}
-
-async function HomePageContent({
+export default async function HomePage({
   params,
 }: {
   params: Promise<{ locale: Locale }>;

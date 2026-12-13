@@ -46,11 +46,7 @@ export function HomeSection({
       </div>
       <div className="relative z-10 mx-auto flex min-w-0 w-full max-w-7xl flex-col justify-center gap-6 sm:gap-8 py-10 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-14 md:px-12 lg:px-16 lg:py-20 xl:px-20 xl:py-24 2xl:max-w-[90rem]">
         <div className="relative z-10 flex min-w-0 w-full flex-col items-stretch sm:items-center">
-          <div
-            className="home-hero-copy relative z-20 font-geist w-full min-w-0 max-w-5xl xl:max-w-6xl [text-shadow:0_2px_32px_var(--ui-bg),0_1px_12px_rgba(7,7,7,0.9)]"
-            style={{ "--stagger": 1, "--delay": "10ms" } as CSSProperties}
-            data-animate
-          >
+          <div className="home-hero-copy relative z-20 font-geist w-full min-w-0 max-w-5xl xl:max-w-6xl [text-shadow:0_2px_32px_var(--ui-bg),0_1px_12px_rgba(7,7,7,0.9)]">
             <h1 className="text-balance wrap-anywhere text-left text-[clamp(2rem,7vw,2.75rem)] font-light leading-[1.13] tracking-[-0.045em] text-[var(--font-primary)] sm:text-[clamp(2.5rem,4.5vw,4rem)] sm:leading-[1.1]">
               {titleParts ? (
                 <>

@@ -76,10 +76,10 @@ function loadDataTexture(
 
 function getGlobePixelRatio(reduceMotion: boolean): number {
   const dpr = window.devicePixelRatio || 1;
-  if (reduceMotion) return Math.min(dpr, 1.5);
-  if (window.matchMedia("(pointer: coarse)").matches) return Math.min(dpr, 2);
-  /* Desktops / trackpads: a bit above 2× helps crawl the “screen door” on large globes. */
-  return Math.min(dpr, 2.75);
+  if (reduceMotion) return Math.min(dpr, 1.25);
+  if (window.matchMedia("(pointer: coarse)").matches) return Math.min(dpr, 1.5);
+  /* Desktops / trackpads: cap at 2x to keep fill-rate bounded on high-DPI displays. */
+  return Math.min(dpr, 2);
 }
 
 export function HomeGlobe() {
@@ -133,10 +133,26 @@ export function HomeGlobe() {
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    // Environment map for metallic/studio look (used in light mode).
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
+    const gl = renderer.getContext();
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    const unmaskedRenderer = debugInfo
+      ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? "")
+      : "";
+    const isSoftwareRenderer =
+      /swiftshader|llvmpipe|software|microsoft basic render/i.test(unmaskedRenderer);
+
+    // Lazy-create environment map only when light mode is active.
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let envTex: THREE.Texture | null = null;
+    const ensureLightEnvironment = () => {
+      if (envTex) {
+        scene.environment = envTex;
+        return;
+      }
+      pmrem = new THREE.PMREMGenerator(renderer);
+      envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTex;
+    };
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.22);
     scene.add(ambient);
@@ -154,7 +170,7 @@ export function HomeGlobe() {
     group.scale.setScalar(0.88);
     scene.add(group);
 
-    const geometry = new THREE.SphereGeometry(1, 144, 144);
+    const geometry = new THREE.SphereGeometry(1, 64, 64);
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
     let disposed = false;
@@ -206,7 +222,7 @@ export function HomeGlobe() {
     const earth = new THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>(geometry, material);
     group.add(earth);
 
-    const cloudGeo = new THREE.SphereGeometry(1.012, 144, 144);
+    const cloudGeo = new THREE.SphereGeometry(1.012, 64, 64);
     const sunDir = new THREE.Vector3(4, 2.2, 5).normalize();
     const cloudMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -250,7 +266,7 @@ export function HomeGlobe() {
     const clouds = new THREE.Mesh(cloudGeo, cloudMat);
     group.add(clouds);
 
-    const atmosphereInnerGeo = new THREE.SphereGeometry(1.03, 80, 80);
+    const atmosphereInnerGeo = new THREE.SphereGeometry(1.03, 32, 32);
     const atmosphereInnerMat = new THREE.MeshBasicMaterial({
       color: 0x5a9fe8,
       transparent: true,
@@ -262,7 +278,7 @@ export function HomeGlobe() {
     const atmosphereInner = new THREE.Mesh(atmosphereInnerGeo, atmosphereInnerMat);
     group.add(atmosphereInner);
 
-    const atmosphereOuterGeo = new THREE.SphereGeometry(1.06, 64, 64);
+    const atmosphereOuterGeo = new THREE.SphereGeometry(1.06, 32, 32);
     const atmosphereOuterMat = new THREE.MeshBasicMaterial({
       color: 0x6ca8ff,
       transparent: true,
@@ -276,53 +292,36 @@ export function HomeGlobe() {
 
     const textureDisposables: THREE.Texture[] = [];
 
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const saveData = Boolean(
+      (navigator as { connection?: { saveData?: boolean } }).connection?.saveData,
+    );
+
     const boot = async () => {
       try {
-        try {
-          const normal = await loadTexture(
-            loader,
-            EARTH_NORMAL,
-            maxAniso,
-            THREE.NoColorSpace,
-          );
-          if (disposed) {
-            normal.dispose();
-            return;
+        if (!saveData) {
+          try {
+            const normal = await loadTexture(
+              loader,
+              EARTH_NORMAL,
+              maxAniso,
+              THREE.NoColorSpace,
+            );
+            if (disposed) {
+              normal.dispose();
+              return;
+            }
+            textureDisposables.push(normal);
+            material.normalMap = normal;
+            material.needsUpdate = true;
+            whiteMetal.normalMap = normal;
+            whiteMetal.needsUpdate = true;
+          } catch {
+            /* optional */
           }
-          textureDisposables.push(normal);
-          material.normalMap = normal;
-          material.needsUpdate = true;
-          whiteMetal.normalMap = normal;
-          whiteMetal.needsUpdate = true;
-
-        } catch {
-          /* optional */
         }
 
-        try {
-          const cloudTex = await loadDataTexture(
-            loader,
-            EARTH_BUMP_ROUGHNESS_CLOUDS,
-            maxAniso,
-          );
-          if (disposed) {
-            cloudTex.dispose();
-            return;
-          }
-          textureDisposables.push(cloudTex);
-          cloudMat.uniforms.cloudMap.value = cloudTex;
-          cloudMat.uniforms.uUsePacked.value = 1;
-
-          // Dark mode: use the same packed map for metallic surface detail.
-          material.bumpMap = cloudTex;
-          material.bumpScale = 0.06;
-          material.roughnessMap = cloudTex;
-          material.needsUpdate = true;
-          whiteMetal.roughnessMap = cloudTex;
-          whiteMetal.displacementMap = cloudTex;
-          whiteMetal.displacementScale = 0.036;
-          whiteMetal.needsUpdate = true;
-        } catch {
+        const loadFallbackClouds = async () => {
           try {
             const cloudTex = await loadTexture(
               loader,
@@ -339,6 +338,37 @@ export function HomeGlobe() {
             cloudMat.uniforms.uUsePacked.value = 0;
           } catch {
             /* optional */
+          }
+        };
+
+        if (isCoarsePointer) {
+          await loadFallbackClouds();
+        } else {
+          try {
+            const cloudTex = await loadDataTexture(
+              loader,
+              EARTH_BUMP_ROUGHNESS_CLOUDS,
+              maxAniso,
+            );
+            if (disposed) {
+              cloudTex.dispose();
+              return;
+            }
+            textureDisposables.push(cloudTex);
+            cloudMat.uniforms.cloudMap.value = cloudTex;
+            cloudMat.uniforms.uUsePacked.value = 1;
+
+            // Dark mode: use the same packed map for metallic surface detail.
+            material.bumpMap = cloudTex;
+            material.bumpScale = 0.06;
+            material.roughnessMap = cloudTex;
+            material.needsUpdate = true;
+            whiteMetal.roughnessMap = cloudTex;
+            whiteMetal.displacementMap = cloudTex;
+            whiteMetal.displacementScale = 0.036;
+            whiteMetal.needsUpdate = true;
+          } catch {
+            await loadFallbackClouds();
           }
         }
       } finally {
@@ -358,7 +388,7 @@ export function HomeGlobe() {
     void boot();
 
     const starsGeo = new THREE.BufferGeometry();
-    const starCount = 4800;
+    const starCount = 1200;
     const positions = new Float32Array(starCount * 3);
     const magnitudes = new Float32Array(starCount);
     const colors = new Float32Array(starCount * 3);
@@ -419,6 +449,12 @@ export function HomeGlobe() {
       // Dark is the current baseline; light mode needs more contrast and fewer "space" cues.
       renderer.toneMappingExposure = light ? 1.04 : 0.88;
 
+      if (light) {
+        ensureLightEnvironment();
+      } else {
+        scene.environment = null;
+      }
+
       ambient.intensity = light ? 0.75 : 0.22;
       if (light) key.position.set(-4.5, 3.2, 2.2);
       else key.position.set(4, 2.2, 5);
@@ -437,14 +473,14 @@ export function HomeGlobe() {
 
       cloudMat.uniforms.uOpacity.value = light ? 0.16 : 0.72;
 
-      // Dark mode: black metallic “product” globe.
+      // Dark mode: black metallic product globe using direct lights without PMREM.
       if (!light) {
         material.color.set(0x0b0b10);
         material.metalness = 0.92;
         material.roughness = 0.28;
         material.clearcoat = 0.5;
         material.clearcoatRoughness = 0.24;
-        material.envMapIntensity = 1.05;
+        material.envMapIntensity = 0.25;
         material.normalScale.setScalar(0.42);
         material.needsUpdate = true;
       }
@@ -459,6 +495,9 @@ export function HomeGlobe() {
     applyThemeTuning(isLightTheme());
     const themeObserver = new MutationObserver(() => {
       applyThemeTuning(isLightTheme());
+      if (animationPaused && !disposed) {
+        renderer.render(scene, camera);
+      }
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -523,9 +562,12 @@ export function HomeGlobe() {
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
+    let animationPaused = isSoftwareRenderer;
+    let slowFrameCount = 0;
     let t0 = performance.now();
+    let visible = false;
+
     const animate = (now: number) => {
-      frameRef.current = requestAnimationFrame(animate);
       const delta = Math.min((now - t0) / 1000, 0.05);
       t0 = now;
 
@@ -556,11 +598,31 @@ export function HomeGlobe() {
 
       stars.rotation.y += delta * 0.018 * slow;
 
+      const renderStart = performance.now();
       renderer.render(scene, camera);
+      const renderMs = performance.now() - renderStart;
+
+      if (renderMs > 35) {
+        slowFrameCount += 1;
+      } else {
+        slowFrameCount = 0;
+      }
+
+      if (isSoftwareRenderer || slowFrameCount >= 2) {
+        animationPaused = true;
+        frameRef.current = 0;
+        return;
+      }
+
+      if (visible && !document.hidden && !disposed) {
+        frameRef.current = requestAnimationFrame(animate);
+      } else {
+        frameRef.current = 0;
+      }
     };
-    let visible = false;
+
     const syncAnimation = () => {
-      if (visible && !document.hidden) {
+      if (visible && !document.hidden && !animationPaused) {
         if (!frameRef.current) {
           t0 = performance.now();
           frameRef.current = requestAnimationFrame(animate);
@@ -603,8 +665,8 @@ export function HomeGlobe() {
       for (const t of textureDisposables) t.dispose();
       material.dispose();
       renderer.dispose();
-      envTex.dispose();
-      pmrem.dispose();
+      envTex?.dispose();
+      pmrem?.dispose();
       if (renderer.domElement.parentElement === container) {
         container.removeChild(renderer.domElement);
       }
