@@ -1,6 +1,6 @@
 import { Divider } from "@/components/primitives/Divider";
 import { ProjectCardModal } from "@/components/Project/ProjectCardModal";
-import type { Project } from "@/lib/content";
+import type { Project } from "@/lib/types";
 
 export function WorksSection({
   slots,

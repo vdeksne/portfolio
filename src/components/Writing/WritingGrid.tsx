@@ -2,7 +2,7 @@
 
 import { useMemo, useReducer } from "react";
 import { useTranslations } from "next-intl";
-import type { ArticleMeta } from "@/lib/content";
+import type { ArticleMeta } from "@/lib/types";
 import { ArticleCard } from "@/components/Article/ArticleCard";
 import { Divider } from "@/components/primitives/Divider";
 

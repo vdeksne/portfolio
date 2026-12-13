@@ -4,7 +4,7 @@ import { CertificationsList } from "@/components/About/CertificationsList";
 import { EducationList } from "@/components/About/EducationList";
 import { ExperiencesList } from "@/components/About/ExperiencesList";
 import { AboutProfilePicture } from "@/components/About/AboutProfilePicture";
-import type { Certification, Education } from "@/lib/content";
+import type { Certification, Education } from "@/lib/types";
 
 export type AboutStackItem = { name: string; link: string };
 export type AboutExperience = { title: string; company: string; date: string };

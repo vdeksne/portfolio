@@ -1,4 +1,5 @@
-import { getFaq, writeFaqFile } from "@/lib/content";
+import { getFaq } from "@/lib/content";
+import { writeFaqFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { rejectIfVercelCmsFilesystemWrite } from "@/lib/cms/vercel-readonly-guard";
 import { faqSchema } from "@/lib/cms/schemas";

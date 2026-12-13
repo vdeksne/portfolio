@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FaqData } from "@/lib/content";
+import type { FaqData } from "@/lib/types";
 import clsx from "clsx";
 import { Plus } from "lucide-react";
 

@@ -1,9 +1,11 @@
 import {
   adminPageSlugToRouteKey,
   getPageForAdmin,
+} from "@/lib/content";
+import {
   syncAboutProfileImageToOtherLocales,
   writePageMarkdown,
-} from "@/lib/content";
+} from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { pageWriteSchema } from "@/lib/cms/schemas";
 import { localeFromRequest } from "@/lib/cms/query";

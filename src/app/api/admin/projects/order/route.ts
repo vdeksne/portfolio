@@ -1,9 +1,9 @@
 import {
   isCompleteProjectPayload,
   readProjectFile,
-  writeProjectFile,
-  type Project,
 } from "@/lib/content";
+import { writeProjectFile } from "@/lib/cms/content-files";
+import type { Project } from "@/lib/types";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { rejectIfVercelCmsFilesystemWrite } from "@/lib/cms/vercel-readonly-guard";
 import { localeFromRequest } from "@/lib/cms/query";

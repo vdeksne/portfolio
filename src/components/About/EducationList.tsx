@@ -1,4 +1,4 @@
-import type { Education } from "@/lib/content";
+import type { Education } from "@/lib/types";
 
 function maxYearKey(date: string): number {
   const matches = String(date).match(/\b(19|20)\d{2}\b/g);

@@ -16,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { FaqData, Project } from "@/lib/content";
+import type { FaqData, Project } from "@/lib/types";
 import { adminJson, inputCls, selectCls } from "@/components/admin/adminFetch";
 import { AdminImageField } from "@/components/admin/AdminImageField";
 import { AdminFileField } from "@/components/admin/AdminFileField";

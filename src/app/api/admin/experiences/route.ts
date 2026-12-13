@@ -1,4 +1,5 @@
-import { getExperiencesResolved, writeExperiencesFile } from "@/lib/content";
+import { getExperiencesResolved } from "@/lib/content";
+import { writeExperiencesFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { upsertCmsJsonDoc } from "@/lib/cms-json-docs-db";
 import { getDb } from "@/lib/db";

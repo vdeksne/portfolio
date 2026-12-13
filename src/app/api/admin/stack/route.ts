@@ -1,4 +1,5 @@
-import { getStack, writeStackFile } from "@/lib/content";
+import { getStack } from "@/lib/content";
+import { writeStackFile } from "@/lib/cms/content-files";
 import { requireCmsAuth } from "@/lib/cms/guard";
 import { rejectIfVercelCmsFilesystemWrite } from "@/lib/cms/vercel-readonly-guard";
 import { stackSchema } from "@/lib/cms/schemas";

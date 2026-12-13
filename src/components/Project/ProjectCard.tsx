@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Project } from "@/lib/content";
+import type { Project } from "@/lib/types";
 
 export function ProjectCard({ project }: { project: Project }) {
   const t = useTranslations("global");
