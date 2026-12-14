@@ -151,6 +151,11 @@ Site-specific copy (name, socials, meeting link, SEO defaults) is in **`src/lib/
 - Section pages use numbered markdown files (for example `content/en/1.index.md`) with `::block` / `#slot` sections; these are parsed in `src/lib/mdc.ts`.
 - Article images in frontmatter should prefer **`https://raw.githubusercontent.com/...`** URLs for `next/image` optimization; `github.com` blob URLs are allowed in `next.config.ts` but raw URLs are more reliable.
 
+## Copilot workflows
+
+- **Review a localization change:** Select [Portfolio Locale Reviewer](.github/agents/portfolio-locale-reviewer.agent.md) in the VS Code Copilot Chat agent picker and ask: `Review the contact page changes in English and Latvian.` It reports findings without editing files.
+- **Author an article:** With an editing agent, invoke the [article authoring skill](.github/skills/author-portfolio-article/SKILL.md). For example: `/author-portfolio-article Add the attached draft to Writing in English.`
+
 ## License
 
 Apache-2.0 (see repository license file).
